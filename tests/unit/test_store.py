@@ -700,6 +700,19 @@ def test_open_s3_uses_expected_filesystem_and_urls(monkeypatch):
     assert list(captured["mapping"]) == ["s3://bucket/file.nc"]
 
 
+def test_open_https_urls_passes_open_kwargs():
+    https_fs = MagicMock()
+    https_fs.info.return_value = {"size": 1024}
+    store = Store.__new__(Store)
+    store.auth = MagicMock()
+    store.get_fsspec_session = MagicMock(return_value=https_fs)
+    open_kwargs = {"cache_type": "readahead", "block_size": 1024}
+
+    store.open(["https://example.com/file.nc"], open_kwargs=open_kwargs)
+
+    https_fs.open.assert_called_once_with("https://example.com/file.nc", **open_kwargs)
+
+
 class _PicklableAuth:
     authenticated = True
 
