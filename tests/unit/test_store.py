@@ -1,4 +1,5 @@
 # package imports
+import datetime
 import os
 import threading
 import unittest
@@ -698,6 +699,33 @@ def test_open_s3_uses_expected_filesystem_and_urls(monkeypatch):
     assert store.open([granule], access="s3") == ["opened"]
     assert captured["fs"] is s3_fs
     assert list(captured["mapping"]) == ["s3://bucket/file.nc"]
+
+
+@pytest.mark.parametrize(
+    ("age", "expected_token"),
+    [
+        (datetime.timedelta(minutes=10), "cached"),
+        (datetime.timedelta(minutes=56), "new"),
+        (datetime.timedelta(days=1, minutes=10), "new"),
+    ],
+)
+def test_get_s3_filesystem_replaces_expired_credentials(age, expected_token):
+    def credentials(token):
+        return {
+            "accessKeyId": "key",
+            "secretAccessKey": "secret",
+            "sessionToken": token,
+        }
+
+    store = Store.__new__(Store)
+    store.auth = MagicMock()
+    store.auth.get_s3_credentials.return_value = credentials("new")
+    created = datetime.datetime.now(tz=datetime.UTC) - age
+    store._s3_credentials = {
+        (None, "POCLOUD", None): (created, credentials("cached")),
+    }
+
+    assert store.get_s3_filesystem(provider="POCLOUD").token == expected_token
 
 
 class _PicklableAuth:

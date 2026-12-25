@@ -41,6 +41,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   [#1525](https://github.com/earthaccess-dev/earthaccess/pull/1525))
   ([@tlo1216](https://github.com/tlo1216))
 
+- `get_s3_filesystem()`, and `open()` and `download()` with `access="s3"`, no
+  longer reuse cached S3 credentials that are more than a day old.
+  ([#NNN](https://github.com/earthaccess-dev/earthaccess/pull/NNN))
+  ([@Nitin-Alex](https://github.com/Nitin-Alex))
+
 ## [v1.0.0] - 2026-11-24
 
 ### Breaking changes
